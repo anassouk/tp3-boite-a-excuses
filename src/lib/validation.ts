@@ -20,7 +20,10 @@ export interface ExcuseValide {
 
 export type ValidationResult =
   | { ok: true; value: ExcuseValide }
-  | { ok: false; errors: Partial<Record<"texte" | "categorie" | "auteur", string>> };
+  | {
+      ok: false;
+      errors: Partial<Record<"texte" | "categorie" | "auteur", string>>;
+    };
 
 /**
  * Valide la saisie du formulaire d'ajout d'excuse (F2).
@@ -35,16 +38,18 @@ export function validateExcuse(input: ExcuseInput): ValidationResult {
     errors.texte = `Le texte doit faire entre ${TEXTE_MIN} et ${TEXTE_MAX} caractères.`;
   }
 
-  if (!isCategorie(input.categorie)) {
+  const categorie = isCategorie(input.categorie) ? input.categorie : null;
+  if (categorie === null) {
     errors.categorie = "La catégorie choisie n'existe pas.";
   }
 
-  const auteurBrut = typeof input.auteur === "string" ? input.auteur.trim() : "";
+  const auteurBrut =
+    typeof input.auteur === "string" ? input.auteur.trim() : "";
   if (auteurBrut.length > AUTEUR_MAX) {
     errors.auteur = `Le pseudo ne doit pas dépasser ${AUTEUR_MAX} caractères.`;
   }
 
-  if (Object.keys(errors).length > 0 || !isCategorie(input.categorie)) {
+  if (Object.keys(errors).length > 0 || categorie === null) {
     return { ok: false, errors };
   }
 
@@ -52,7 +57,7 @@ export function validateExcuse(input: ExcuseInput): ValidationResult {
     ok: true,
     value: {
       texte,
-      categorie: input.categorie,
+      categorie,
       auteur: auteurBrut === "" ? null : auteurBrut,
     },
   };
